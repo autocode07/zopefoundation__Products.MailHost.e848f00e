@@ -21,7 +21,7 @@ from Products.MailHost.interfaces import IMailHost
 from zope.component import adapts
 
 
-class MailHostXMLAdapter(XMLAdapterBase):
+class MailHostXMLAdapter():
 
     """XML im- and exporter for MailHost.
     """
