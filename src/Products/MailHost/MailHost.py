@@ -316,24 +316,26 @@ class MailBase(Implicit, Item, RoleManager):
     @security.private
     def _send(self, mfrom, mto, messageText, immediate=False):
         """ Send the message """
-
-        if immediate:
-            self._makeMailer().send(mfrom, mto, messageText)
+        mailer = self._makeMailer()
+    
+        # If immediate is True, always use direct delivery regardless of queue setting
+        # If immediate is False, use queue setting to determine delivery method
+        if immediate or not self.smtp_queue:
+            # Direct delivery
+            delivery = DirectMailDelivery(mailer)
         else:
-            if self.smtp_queue:
-                # Start queue processor thread, if necessary
-                if not os.environ.get('MAILHOST_QUEUE_ONLY', False):
-                    self._startQueueProcessorThread()
-                delivery = QueuedMailDelivery(self.smtp_queue_directory)
-
-                # The queued mail delivery breaks if the To address is just
-                # a string. All other delivery mechanisms work fine.
-                if isinstance(mto, str):
-                    mto = [mto]
-            else:
-                delivery = DirectMailDelivery(self._makeMailer())
-
-            delivery.send(mfrom, mto, messageText)
+            # Queued delivery
+            maildir = Maildir(self.smtp_queue_directory)
+            delivery = QueuedMailDelivery(maildir)
+            # Ensure queue processor thread is running
+            self._startQueueProcessorThread()
+    
+        # Convert mto to list if it's a string
+        if isinstance(mto, six.string_types):
+            mto = [mto]
+    
+        # Send the message
+        delivery.send(mfrom, mto, messageText)
 
 
 InitializeClass(MailBase)
