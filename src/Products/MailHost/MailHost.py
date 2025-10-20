@@ -480,16 +480,16 @@ def _set_recursive_charset(payload, charset=None):
             charset = charset_match.groups()[0]
         return charset
     if payload.is_multipart():
+        charset = _set_payload_charset(payload, charset=charset)
+    else:
         for index, payload in enumerate(payload.get_payload()):
             if payload.get_filename() is None:
                 if not payload.is_multipart():
+                    _set_recursive_charset(payload, charset=charset)
+                else:
                     charset = _set_payload_charset(payload,
                                                    charset=charset,
                                                    index=index)
-                else:
-                    _set_recursive_charset(payload, charset=charset)
-    else:
-        charset = _set_payload_charset(payload, charset=charset)
     return charset
 
 
