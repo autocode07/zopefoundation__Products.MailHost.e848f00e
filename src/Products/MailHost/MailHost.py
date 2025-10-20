@@ -354,9 +354,6 @@ ENCODERS = {
 
 def _string_transform(text, charset=None):
     """converts *text* to a native string."""
-    if six.PY2 and isinstance(text, six.text_type):
-        # Unicode under Python 2
-        return _try_encode(text, charset)
 
     if six.PY3 and isinstance(text, bytes):
         # Already-encoded byte strings which the email module does not like
