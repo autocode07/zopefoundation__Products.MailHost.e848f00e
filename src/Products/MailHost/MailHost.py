@@ -282,10 +282,13 @@ class MailBase(Implicit, Item, RoleManager):
     def queueThreadAlive(self):
         """ return True/False is queue thread is working
         """
-        th = queue_threads.get(self._getThreadKey())
-        if th:
-            return th.is_alive()
-        return False
+        # Check if queue thread exists and is alive
+        if hasattr(self, 'queue_thread') and self.queue_thread is not None:
+            return self.queue_thread.is_alive()
+        elif hasattr(self, '_queue_thread') and self._queue_thread is not None:
+            return self._queue_thread.is_alive()
+        else:
+            return False
 
     @security.protected(view)
     def queueNonDeliveryMode(self):
