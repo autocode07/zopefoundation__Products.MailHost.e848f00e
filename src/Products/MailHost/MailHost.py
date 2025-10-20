@@ -418,10 +418,6 @@ def _mungeHeaders(messageText, mto=None, mfrom=None, subject=None,
     else:
         # If we don't have recipients, extract them from the message
         mto = []
-        for header in ('To', 'Cc', 'Bcc'):
-            v = ','.join(mo.get_all(header) or [])
-            if v:
-                mto += [formataddr(addr) for addr in getaddresses((v, ))]
         if not mto:
             raise MailHostError('No message recipients designated')
 
