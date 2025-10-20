@@ -187,11 +187,6 @@ class MailBase(Implicit, Item, RoleManager):
 
         if not statusTemplate:
             return 'SEND OK'
-        try:
-            stemplate = getattr(self, statusTemplate)
-            return stemplate(self, trueself.REQUEST)
-        except Exception:
-            return 'SEND OK'
 
     @security.protected(use_mailhost_services)
     def send(self,
