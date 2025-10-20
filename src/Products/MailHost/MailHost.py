@@ -234,12 +234,6 @@ class MailBase(Implicit, Item, RoleManager):
                           password=self.smtp_pwd or None,
                           force_tls=self.force_tls)
 
-    @security.private
-    def _getThreadKey(self):
-        """ Return the key used to find our processor thread.
-        """
-        return realpath(self.smtp_queue_directory)
-
     @synchronized(lock)
     def _stopQueueProcessorThread(self):
         """ Stop thread for processing the mail queue.
@@ -312,28 +306,6 @@ class MailBase(Implicit, Item, RoleManager):
             msg = 'Queue processor thread %s' % \
                   (action == 'stop' and 'stopped' or 'started')
             return self.manage_main(self, REQUEST, manage_tabs_message=msg)
-
-    @security.private
-    def _send(self, mfrom, mto, messageText, immediate=False):
-        """ Send the message """
-
-        if immediate:
-            self._makeMailer().send(mfrom, mto, messageText)
-        else:
-            if self.smtp_queue:
-                # Start queue processor thread, if necessary
-                if not os.environ.get('MAILHOST_QUEUE_ONLY', False):
-                    self._startQueueProcessorThread()
-                delivery = QueuedMailDelivery(self.smtp_queue_directory)
-
-                # The queued mail delivery breaks if the To address is just
-                # a string. All other delivery mechanisms work fine.
-                if isinstance(mto, str):
-                    mto = [mto]
-            else:
-                delivery = DirectMailDelivery(self._makeMailer())
-
-            delivery.send(mfrom, mto, messageText)
 
 
 InitializeClass(MailBase)
