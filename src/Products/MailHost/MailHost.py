@@ -265,7 +265,7 @@ class MailBase(Implicit, Item, RoleManager):
             thread.setQueuePath(self.smtp_queue_directory)
             thread.start()
             queue_threads[key] = thread
-            LOG.info('Thread for %s started' % key)
+            LOG.info(key % 'Thread for %s started')
 
     @security.protected(view)
     def queueLength(self):
